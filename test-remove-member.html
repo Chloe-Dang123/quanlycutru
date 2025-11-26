@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Xóa Khẩu API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, select, button { margin: 10px 0; padding: 8px; width: 300px; display: block; }
+        button { background: #1890ff; color: white; border: none; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #f0f0f0; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h2>Test API Xóa Khẩu</h2>
+    
+    <label>CCCD:</label>
+    <input type="text" id="cccd" value="001234567892" placeholder="Nhập CCCD">
+    
+    <label>Household ID:</label>
+    <input type="text" id="householdId" value="HK001" placeholder="Nhập mã hộ khẩu">
+    
+    <label>Loại xóa:</label>
+    <select id="loaiXoa">
+        <option value="Đã chết">Đã chết</option>
+        <option value="Định cư nước ngoài">Định cư nước ngoài</option>
+    </select>
+    
+    <label>Ngày xóa:</label>
+    <input type="date" id="ngayXoa" value="2025-11-26">
+    
+    <label>Lý do:</label>
+    <input type="text" id="lyDo" value="Test xóa khẩu" placeholder="Nhập lý do">
+    
+    <button onclick="testRemoveMember()">Test Xóa Khẩu</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        async function testRemoveMember() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'Đang gọi API...';
+            
+            try {
+                const data = {
+                    cccd: document.getElementById('cccd').value,
+                    householdId: document.getElementById('householdId').value,
+                    loaiXoa: document.getElementById('loaiXoa').value,
+                    ngayXoa: new Date(document.getElementById('ngayXoa').value).toISOString(),
+                    lyDo: document.getElementById('lyDo').value
+                };
+                
+                console.log('Request data:', data);
+                resultDiv.textContent = 'Request:\n' + JSON.stringify(data, null, 2);
+                
+                const response = await fetch('http://localhost:5134/api/residency/remove-member', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const responseData = await response.json();
+                
+                resultDiv.textContent += '\n\nResponse (' + response.status + '):\n' + JSON.stringify(responseData, null, 2);
+                
+                if (response.ok) {
+                    alert('✅ Thành công!');
+                } else {
+                    alert('❌ Lỗi: ' + (responseData.message || 'Unknown error'));
+                }
+            } catch (error) {
+                resultDiv.textContent += '\n\nError:\n' + error.message;
+                console.error('Error:', error);
+                alert('❌ Lỗi: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
